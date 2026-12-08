@@ -55,10 +55,10 @@ def device_info(data: DukaData) -> DeviceInfo:
     )
     firmware = value(data.client, PointKey.FIRMWARE_VERSION)
     if firmware is not None:
-        info["sw_version"] = firmware
+        info.sw_version = firmware
     unit_type = data.client.identity["unit_type"]
     if unit_type is not None:
-        info["model_id"] = str(unit_type)
+        info.model_id = str(unit_type)
     return info
 
 
