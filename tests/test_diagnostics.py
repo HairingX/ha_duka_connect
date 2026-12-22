@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from importlib import metadata
 
 import pytest
@@ -67,6 +68,24 @@ async def test_diagnostics_say_how_the_unit_answers_and_the_versions(
     assert link["requests"] > 0
     assert (link["open"], link["open_for"], link["openings"], link["gave_up"]) == (False, 0.0, 0, False)
     assert "writes" not in link
+
+
+async def test_the_library_versions_are_not_read_in_the_event_loop(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    loaded: DukaData,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    threads: list[int] = []
+
+    def version(name: str) -> str:
+        threads.append(threading.get_ident())
+        return "1.2.3"
+
+    monkeypatch.setattr(metadata, "version", version)
+    await async_get_config_entry_diagnostics(hass, config_entry)
+    assert threads
+    assert threading.get_ident() not in threads
 
 
 async def test_a_library_not_installed_has_no_version(
